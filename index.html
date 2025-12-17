@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Website Marketing</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+        }
+        header {
+            background: #ff6b35;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: auto;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        button {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #e85c2a;
+        }
+        .logout {
+            background: #333;
+        }
+        .menu-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .menu-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            text-align: center;
+        }
+        .menu-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .menu-item h3 {
+            margin: 10px 0 5px;
+        }
+        .menu-item p {
+            color: #ff6b35;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Website Marketing</h1>
+    <p id="welcomeText"></p>
+</header>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div class="box" id="loginBox">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Masukkan Nama Anda">
+        <button onclick="login()">Login</button>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="box hidden" id="adminBox">
+        <h2>Input Menu</h2>
+        <input type="text" id="menuName" placeholder="Nama Menu">
+        <input type="number" id="menuPrice" placeholder="Harga">
+        <input type="file" id="menuImage" accept="image/*">
+        <button onclick="addMenu()">Simpan Menu</button>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- LIST MENU -->
+    <div class="menu-list" id="menuList"></div>
+
+</div>
+
+<script>
+    let menus = JSON.parse(localStorage.getItem("menus")) || [];
+    let user = localStorage.getItem("user");
+
+    function login() {
+        const username = document.getElementById("username").value;
+        if (!username) {
+            alert("Masukkan nama!");
+            return;
+        }
+        localStorage.setItem("user", username);
+        location.reload();
+    }
+
+    function logout() {
+        localStorage.removeItem("user");
+        location.reload();
+    }
+
+    function addMenu() {
+        const name = document.getElementById("menuName").value;
+        const price = document.getElementById("menuPrice").value;
+        const image = document.getElementById("menuImage").files[0];
+
+        if (!name || !price || !image) {
+            alert("Lengkapi semua data!");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function () {
+            menus.push({
+                name: name,
+                price: price,
+                image: reader.result
+            });
+            localStorage.setItem("menus", JSON.stringify(menus));
+            renderMenu();
+        };
+        reader.readAsDataURL(image);
+
+        document.getElementById("menuName").value = "";
+        document.getElementById("menuPrice").value = "";
+        document.getElementById("menuImage").value = "";
+    }
+
+    function renderMenu() {
+        const menuList = document.getElementById("menuList");
+        menuList.innerHTML = "";
+        menus.forEach(menu => {
+            menuList.innerHTML += `
+                <div class="menu-item">
+                    <img src="${menu.image}">
+                    <h3>${menu.name}</h3>
+                    <p>Rp ${menu.price}</p>
+                </div>
+            `;
+        });
+    }
+
+    if (user) {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("adminBox").classList.remove("hidden");
+        document.getElementById("welcomeText").innerText = "Selamat datang, " + user;
+    }
+
+    renderMenu();
+</script>
+
+</body>
+</html>
